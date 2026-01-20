@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حاسبة الراتب التقاعدي – القطاع الخاص (المنظّم)</title>
+  <style>
+    body{font-family:"Tajawal",Arial,sans-serif;background:#0f172a;color:#e5e7eb;margin:0;padding:20px;}
+    .card{max-width:700px;margin:auto;background:#111827;border-radius:14px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+    h1{margin:0 0 12px;font-size:26px}
+    label{display:block;margin:12px 0 6px;font-weight:600;color:#cbd5e1}
+    input,output,select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#1f2937;color:#e5e7eb;font-size:16px}
+    .btn{margin-top:20px;width:100%;padding:14px;border:none;border-radius:12px;background:#22c55e;color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
+    .btn:hover{background:#16a34a}
+    .result{margin-top:20px;padding:16px;background:#1f2937;border-radius:12px;font-size:20px;font-weight:bold;}
+    .note{margin-top:8px;font-size:14px;color:#f87171}
+    .extra{margin-top:20px;padding:16px;background:#1e293b;border-radius:12px;display:none;}
+    #buyBox{display:none;margin-top:10px;}
+    .warning{color:#f87171;font-size:14px;margin-top:6px;}
+    .wage-warning{color:#fbbf24;font-size:12px;margin-top:4px;display:none;}
+    .cabinet-note{color:#60a5fa;font-size:14px;margin-top:8px;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>حاسبة الراتب التقاعدي</h1>
+
+    <label>أجر السنة 1</label>
+    <input class="wage" id="w1" type="text" />
+    <div class="wage-warning" id="w1-warning"></div>
+
+    <label>أجر السنة 2</label>
+    <input class="wage" id="w2" type="text" />
+    <div class="wage-warning" id="w2-warning"></div>
+
+    <label>أجر السنة 3</label>
+    <input class="wage" id="w3" type="text" />
+    <div class="wage-warning" id="w3-warning"></div>
+
+    <label>أجر السنة 4</label>
+    <input class="wage" id="w4" type="text" />
+    <div class="wage-warning" id="w4-warning"></div>
+
+    <label>أجر السنة 5</label>
+    <input class="wage" id="w5" type="text" />
+    <div class="wage-warning" id="w5-warning"></div>
+
+    <div id="avgNote" class="note" style="display:none;"></div>
+
+    <label>متوسط الأجر (يُحسب تلقائياً)</label>
+    <output id="avgOut">0</output>
+
+    <!-- زر شراء الخدمة -->
+    <div id="buyBox">
+      <label>هل تريد معرفة مبلغ شراء الخدمة؟</label>
+      <select id="buyService">
+        <option value="no">لا</option>
+        <option value="yes">نعم</option>
+      </select>
+    </div>
+
+    <!-- تفاصيل شراء الخدمة -->
+    <div id="serviceBox" class="extra">
+      <div>سعر الشهر: <span id="monthPrice">0</span> دينار</div>
+      <div>سعر السنة: <span id="yearPrice">0</span> دينار</div>
+
+      <label>عدد الأشهر التي تود شراؤها (بحد أقصى 60)</label>
+      <input id="buyMonths" type="number" min="0" />
+      <div id="buyWarning" class="warning"></div>
+
+      <div class="result">المبلغ الكلي: <span id="totalBuy">0</span> دينار</div>
+    </div>
+
+    <label>عدد أشهر الخدمة</label>
+    <input id="months" type="number" min="0" />
+
+    <button class="btn" id="calcBtn">احتساب الراتب التقاعدي</button>
+
+    <div class="result">الراتب التقاعدي: <span id="pension">0</span> دينار</div>
+    <div id="note" class="note"></div>
+    <div id="cabinetNote" class="cabinet-note" style="display:none;"></div>
+  </div>
+
+  <script>
+    const MAX_WAGE = 1750000; // أعلى أجر معتمد حسب القانون
+    const MIN_PENSION = 350000; // الحد الأدنى حسب المادة 36
+    
+    const wageInputs = document.querySelectorAll('.wage');
+    const wageWarnings = document.querySelectorAll('.wage-warning');
+    const avgOut = document.getElementById('avgOut');
+    const avgNote = document.getElementById('avgNote');
+    const monthsEl = document.getElementById('months');
+    const pensionEl = document.getElementById('pension');
+    const noteEl = document.getElementById('note');
+    const cabinetNoteEl = document.getElementById('cabinetNote');
+
+    const buyBox = document.getElementById('buyBox');
+    const buySelect = document.getElementById('buyService');
+    const serviceBox = document.getElementById('serviceBox');
+    const monthPriceEl = document.getElementById('monthPrice');
+    const yearPriceEl = document.getElementById('yearPrice');
+    const buyMonthsEl = document.getElementById('buyMonths');
+    const totalBuyEl = document.getElementById('totalBuy');
+    const buyWarningEl = document.getElementById('buyWarning');
+
+    const parseNum = (val) => Number(val.toString().replace(/[^0-9]/g, ""))||0;
+    const fmt = (n) => n.toLocaleString('en-US');
+
+    function validateAndLimitWage(input, warningElement) {
+      let value = parseNum(input.value);
+      let originalValue = value;
+      
+      if (value > MAX_WAGE) {
+        value = MAX_WAGE; // تحديث القيمة إلى الحد الأقصى
+        warningElement.textContent = `استنادًا إلى قانون الضمان الاجتماعي: أعلى أجر معتمد ${fmt(MAX_WAGE)} دينار`;
+        warningElement.style.display = 'block';
+      } else if (value === MAX_WAGE) {
+        warningElement.textContent = `(الحد الأقصى المعتمد)`;
+        warningElement.style.display = 'block';
+      } else {
+        warningElement.style.display = 'none';
+      }
+      
+      // تحديث قيمة الحقل إذا كانت مختلفة
+      if (originalValue !== value && input.value !== '') {
+        input.value = fmt(value);
+      }
+      
+      return value;
+    }
+
+    function updateAverage(){
+      let nums = [];
+      let total = 0;
+      let count = 0;
+      
+      wageInputs.forEach((input, index) => {
+        let value = validateAndLimitWage(input, wageWarnings[index]);
+        if (value > 0) {
+          nums.push(value);
+          total += value;
+          count++;
+        }
+      });
+      
+      let avg = nums.length ? Math.round(total / nums.length) : 0;
+      
+      // تطبيق الحد الأقصى على متوسط الأجر أيضًا
+      if (avg > MAX_WAGE) {
+        avg = MAX_WAGE;
+        avgNote.textContent = `ملاحظة: استنادًا إلى قانون الضمان الاجتماعي، أعلى متوسط أجر معتمد ${fmt(MAX_WAGE)} دينار`;
+        avgNote.style.display = 'block';
+      } else if (avg === MAX_WAGE) {
+        avgNote.textContent = `(متوسط الأجر عند الحد الأقصى المعتمد)`;
+        avgNote.style.display = 'block';
+      } else {
+        avgNote.style.display = 'none';
+      }
+      
+      avgOut.textContent = fmt(avg);
+      buyBox.style.display = avg > 0 ? "block" : "none";
+      updateServicePrices(avg);
+    }
+
+    function updateServicePrices(avg){
+      if(buySelect.value === "yes" && avg > 0){
+        let monthPrice = Math.round(avg * 0.17);
+        let yearPrice = monthPrice * 12;
+        monthPriceEl.textContent = fmt(monthPrice);
+        yearPriceEl.textContent = fmt(yearPrice);
+
+        let m = parseInt(buyMonthsEl.value)||0;
+        if(m > 60){
+          buyWarningEl.textContent = "⚠️ لا يمكن شراء أكثر من 60 شهر (5 سنوات)";
+          totalBuyEl.textContent = fmt(60 * monthPrice);
+        } else {
+          buyWarningEl.textContent = "";
+          totalBuyEl.textContent = fmt(m * monthPrice);
+        }
+      }
+    }
+
+    wageInputs.forEach((inp, index) => {
+      inp.addEventListener('input', (e)=>{
+        let val = parseNum(e.target.value);
+        validateAndLimitWage(inp, wageWarnings[index]);
+        e.target.value = fmt(val);
+        updateAverage();
+      });
+      
+      // أيضًا التحقق عند فقدان التركيز
+      inp.addEventListener('blur', (e)=>{
+        let val = parseNum(e.target.value);
+        validateAndLimitWage(inp, wageWarnings[index]);
+        e.target.value = fmt(val);
+        updateAverage();
+      });
+    });
+
+    buySelect.addEventListener('change', ()=>{
+      serviceBox.style.display = buySelect.value === "yes" ? "block" : "none";
+      if(buySelect.value === "no") buyWarningEl.textContent = "";
+      updateServicePrices(parseNum(avgOut.textContent));
+    });
+
+    buyMonthsEl.addEventListener('input', ()=>{
+      updateServicePrices(parseNum(avgOut.textContent));
+    });
+
+    document.getElementById('calcBtn').addEventListener('click', ()=>{
+      let avg = parseNum(avgOut.textContent);
+      let months = parseInt(monthsEl.value)||0;
+
+      let raw = Math.floor(avg * 0.025 * (months/12));
+      let cap = Math.floor(avg * 0.8);
+      let final = Math.min(raw, cap);
+
+      pensionEl.textContent = fmt(final);
+      noteEl.textContent = '';
+      cabinetNoteEl.textContent = '';
+      cabinetNoteEl.style.display = 'none';
+
+      if(final < MIN_PENSION){
+        noteEl.textContent = 'حسب المادة 36 لا يقل الراتب عن 350,000 دينار.';
+      }
+      
+      // إظهار ملاحظة قرار مجلس الوزراء إذا كان الراتب أقل من 500,000 دينار
+      if (final < 500000) {
+        cabinetNoteEl.textContent = 'ملاحظة: استنادًا إلى قرار مجلس الوزراء رقم 24436 لسنة 2024، وبحسب المعادلة لا يقل الراتب التقاعدي للعمال بالقطاع الخاص عن 500,000 دينار.';
+        cabinetNoteEl.style.display = 'block';
+      }
+    });
+
+    updateAverage();
+  </script>
+</body>
+</html>

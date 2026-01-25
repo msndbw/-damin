@@ -19,66 +19,150 @@
     .warning{color:#f87171;font-size:14px;margin-top:6px;}
     .wage-warning{color:#fbbf24;font-size:12px;margin-top:4px;display:none;}
     .cabinet-note{color:#60a5fa;font-size:14px;margin-top:8px;}
+    
+    /* أنماط جديدة للمتوسط المخفي */
+    #avgContainer {display: none;}
+    #avgContainer.show {display: block;}
+    
+    /* أنماط جديدة لروابط التواصل */
+    .social-section {
+      margin-top: 30px;
+      padding: 20px;
+      background: #1a2536;
+      border-radius: 12px;
+      border-right: 4px solid #22c55e;
+    }
+    .social-section h3 {
+      margin: 0 0 15px 0;
+      color: #e5e7eb;
+      font-size: 18px;
+    }
+    .social-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .social-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: #25304a;
+      border-radius: 10px;
+      color: #60a5fa;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .social-link:hover {
+      background: #2d3b5a;
+      transform: translateX(-5px);
+    }
+    .social-link i {
+      margin-left: 10px;
+      font-size: 20px;
+    }
+    .link-text {
+      flex-grow: 1;
+    }
+    .link-note {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
   </style>
+  <!-- رابط FontAwesome للرموز -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
   <div class="card">
     <h1>حاسبة الراتب التقاعدي</h1>
 
-    <label>أجر السنة 1</label>
-    <input class="wage" id="w1" type="text" />
+    <label>أجر السنة 1 (الأقدم)</label>
+    <input class="wage" id="w1" type="text" placeholder="أدخل أجر السنة الأولى" />
     <div class="wage-warning" id="w1-warning"></div>
 
     <label>أجر السنة 2</label>
-    <input class="wage" id="w2" type="text" />
+    <input class="wage" id="w2" type="text" placeholder="أدخل أجر السنة الثانية" />
     <div class="wage-warning" id="w2-warning"></div>
 
     <label>أجر السنة 3</label>
-    <input class="wage" id="w3" type="text" />
+    <input class="wage" id="w3" type="text" placeholder="أدخل أجر السنة الثالثة" />
     <div class="wage-warning" id="w3-warning"></div>
 
     <label>أجر السنة 4</label>
-    <input class="wage" id="w4" type="text" />
+    <input class="wage" id="w4" type="text" placeholder="أدخل أجر السنة الرابعة" />
     <div class="wage-warning" id="w4-warning"></div>
 
-    <label>أجر السنة 5</label>
-    <input class="wage" id="w5" type="text" />
+    <label>أجر السنة 5 (الأحدث)</label>
+    <input class="wage" id="w5" type="text" placeholder="أدخل أجر السنة الخامسة" />
     <div class="wage-warning" id="w5-warning"></div>
 
     <div id="avgNote" class="note" style="display:none;"></div>
 
-    <label>متوسط الأجر (يُحسب تلقائياً)</label>
-    <output id="avgOut">0</output>
+    <!-- حاوية متوسط الأجر المخفية -->
+    <div id="avgContainer">
+      <label>متوسط الأجر (يُحسب تلقائياً)</label>
+      <output id="avgOut">0</output>
 
-    <!-- زر شراء الخدمة -->
-    <div id="buyBox">
-      <label>هل تريد معرفة مبلغ شراء الخدمة؟</label>
-      <select id="buyService">
-        <option value="no">لا</option>
-        <option value="yes">نعم</option>
-      </select>
-    </div>
+      <!-- زر شراء الخدمة -->
+      <div id="buyBox">
+        <label>هل تريد معرفة مبلغ شراء الخدمة؟</label>
+        <select id="buyService">
+          <option value="no">لا</option>
+          <option value="yes">نعم</option>
+        </select>
+      </div>
 
-    <!-- تفاصيل شراء الخدمة -->
-    <div id="serviceBox" class="extra">
-      <div>سعر الشهر: <span id="monthPrice">0</span> دينار</div>
-      <div>سعر السنة: <span id="yearPrice">0</span> دينار</div>
+      <!-- تفاصيل شراء الخدمة -->
+      <div id="serviceBox" class="extra">
+        <div>سعر الشهر: <span id="monthPrice">0</span> دينار</div>
+        <div>سعر السنة: <span id="yearPrice">0</span> دينار</div>
 
-      <label>عدد الأشهر التي تود شراؤها (بحد أقصى 60)</label>
-      <input id="buyMonths" type="number" min="0" />
-      <div id="buyWarning" class="warning"></div>
+        <label>عدد الأشهر التي تود شراؤها (بحد أقصى 60)</label>
+        <input id="buyMonths" type="number" min="0" placeholder="أدخل عدد الأشهر" />
+        <div id="buyWarning" class="warning"></div>
 
-      <div class="result">المبلغ الكلي: <span id="totalBuy">0</span> دينار</div>
+        <div class="result">المبلغ الكلي: <span id="totalBuy">0</span> دينار</div>
+      </div>
     </div>
 
     <label>عدد أشهر الخدمة</label>
-    <input id="months" type="number" min="0" />
+    <input id="months" type="number" min="0" placeholder="أدخل عدد أشهر الخدمة" />
 
     <button class="btn" id="calcBtn">احتساب الراتب التقاعدي</button>
 
     <div class="result">الراتب التقاعدي: <span id="pension">0</span> دينار</div>
     <div id="note" class="note"></div>
     <div id="cabinetNote" class="cabinet-note" style="display:none;"></div>
+
+    <!-- قسم روابط الفيسبوك -->
+    <div class="social-section">
+      <h3>للمزيد من المعلومات يمكنكم الانضمام إلى مجموعاتنا على فيسبوك:</h3>
+      <div class="social-links">
+        <a href="https://www.facebook.com/groups/1411668986187640" class="social-link" target="_blank">
+          <i class="fab fa-facebook"></i>
+          <div class="link-text">
+            مجموعة الدعم والمعلومات التقاعدية 1
+            <div class="link-note">مجتمع للمناقشات والمعلومات حول التقاعد في القطاع الخاص</div>
+          </div>
+        </a>
+        
+        <a href="https://www.facebook.com/groups/1415941779289697" class="social-link" target="_blank">
+          <i class="fab fa-facebook"></i>
+          <div class="link-text">
+            مجموعة الدعم والمعلومات التقاعدية 2
+            <div class="link-note">مجموعة متخصصة في استفسارات التقاعد والحقوق القانونية</div>
+          </div>
+        </a>
+        
+        <a href="https://www.facebook.com/groups/569095333771193" class="social-link" target="_blank">
+          <i class="fab fa-facebook"></i>
+          <div class="link-text">
+            مجموعة الدعم والمعلومات التقاعدية 3
+            <div class="link-note">مجتمع داعم للتوعية بحقوق العاملين في القطاع الخاص</div>
+          </div>
+        </a>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -87,6 +171,7 @@
     
     const wageInputs = document.querySelectorAll('.wage');
     const wageWarnings = document.querySelectorAll('.wage-warning');
+    const avgContainer = document.getElementById('avgContainer');
     const avgOut = document.getElementById('avgOut');
     const avgNote = document.getElementById('avgNote');
     const monthsEl = document.getElementById('months');
@@ -105,6 +190,17 @@
 
     const parseNum = (val) => Number(val.toString().replace(/[^0-9]/g, ""))||0;
     const fmt = (n) => n.toLocaleString('en-US');
+
+    // دالة للتحقق من اكتمال جميع الحقول
+    function checkAllFieldsFilled() {
+      let allFilled = true;
+      wageInputs.forEach(input => {
+        if (parseNum(input.value) === 0) {
+          allFilled = false;
+        }
+      });
+      return allFilled;
+    }
 
     function validateAndLimitWage(input, warningElement) {
       let value = parseNum(input.value);
@@ -142,6 +238,17 @@
           count++;
         }
       });
+      
+      // التحقق من اكتمال جميع الحقول قبل إظهار المتوسط
+      const allFilled = checkAllFieldsFilled();
+      
+      if (allFilled) {
+        avgContainer.classList.add('show');
+      } else {
+        avgContainer.classList.remove('show');
+        buyBox.style.display = "none";
+        return;
+      }
       
       let avg = nums.length ? Math.round(total / nums.length) : 0;
       
@@ -208,8 +315,23 @@
     });
 
     document.getElementById('calcBtn').addEventListener('click', ()=>{
+      // التحقق من اكتمال البيانات قبل الحساب
+      if (!checkAllFieldsFilled()) {
+        noteEl.textContent = '⚠️ يرجى إدخال أجور جميع السنوات الخمس أولاً';
+        noteEl.style.color = '#fbbf24';
+        pensionEl.textContent = '0';
+        return;
+      }
+      
       let avg = parseNum(avgOut.textContent);
       let months = parseInt(monthsEl.value)||0;
+      
+      if (months === 0) {
+        noteEl.textContent = '⚠️ يرجى إدخال عدد أشهر الخدمة';
+        noteEl.style.color = '#fbbf24';
+        pensionEl.textContent = '0';
+        return;
+      }
 
       let raw = Math.floor(avg * 0.025 * (months/12));
       let cap = Math.floor(avg * 0.8);
@@ -219,6 +341,7 @@
       noteEl.textContent = '';
       cabinetNoteEl.textContent = '';
       cabinetNoteEl.style.display = 'none';
+      noteEl.style.color = '#f87171'; // إعادة اللون الأصلي
 
       if(final < MIN_PENSION){
         noteEl.textContent = 'حسب المادة 36 لا يقل الراتب عن 350,000 دينار.';
@@ -231,7 +354,18 @@
       }
     });
 
+    // تهيئة أولية
     updateAverage();
+    
+    // إضافة نصائح إرشادية عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      // إضافة نصائح توضيحية كعنوان ناصح
+      const title = document.querySelector('h1');
+      const subtitle = document.createElement('div');
+      subtitle.style.cssText = 'font-size: 14px; color: #94a3b8; margin-bottom: 20px;';
+      subtitle.textContent = 'أدخل أجور آخر 5 سنوات للحصول على حساب دقيق للمتوسط والراتب التقاعدي';
+      title.parentNode.insertBefore(subtitle, title.nextSibling);
+    });
   </script>
 </body>
 </html>
